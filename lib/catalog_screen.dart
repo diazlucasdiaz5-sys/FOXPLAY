@@ -5,6 +5,8 @@ import 'favorites_repository.dart';
 import 'game.dart';
 import 'settings_repository.dart';
 import 'settings_screen.dart';
+import 'studio_repository.dart';
+import 'studio_screen.dart';
 
 const _categories = ['Todos', 'Acción', 'Aventura', 'Carreras', 'Casual', 'Estrategia', 'Puzzle'];
 
@@ -13,12 +15,14 @@ class CatalogScreen extends StatefulWidget {
     this.favoritesRepository = const SharedPreferencesFavoritesRepository(),
     this.catalogRepository = const AssetCatalogRepository(),
     this.settingsRepository = const SharedPreferencesSettingsRepository(),
+    this.studioRepository = const SharedPreferencesStudioRepository(),
     super.key,
   });
 
   final FavoritesRepository favoritesRepository;
   final CatalogRepository catalogRepository;
   final SettingsRepository settingsRepository;
+  final StudioRepository studioRepository;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -165,21 +169,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 Expanded(
                   child: Column(
                     children: [
-                      if (_destination != 2)
+                      if (_destination != 2 && _destination != 3)
                         _TopBar(
                           isWide: isWide,
                           controller: _searchController,
                           onChanged: (_) => setState(() {}),
                         ),
                       Expanded(
-                        child: _destination == 2
-                            ? SettingsScreen(
-                                repository: widget.settingsRepository,
-                                onPreferencesChanged: (preferences) {
-                                  setState(() => _preferences = preferences);
-                                },
-                              )
-                            : _CatalogBody(
+                        child: switch (_destination) {
+                          2 => SettingsScreen(
+                              repository: widget.settingsRepository,
+                              onPreferencesChanged: (preferences) {
+                                setState(() => _preferences = preferences);
+                              },
+                            ),
+                          3 => StudioScreen(repository: widget.studioRepository),
+                          _ => _CatalogBody(
                                 isWide: isWide,
                                 isFavorites: _destination == 1,
                                 category: _category,
@@ -191,6 +196,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 onFavorite: _toggleFavorite,
                                 onOpenGame: _showDetails,
                               ),
+                        },
                       ),
                     ],
                   ),
@@ -219,6 +225,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       icon: Icon(Icons.settings_outlined),
                       selectedIcon: Icon(Icons.settings_rounded),
                       label: 'Configuración',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.construction_outlined),
+                      selectedIcon: Icon(Icons.construction_rounded),
+                      label: 'STUDIO',
                     ),
                   ],
                 ),
@@ -367,6 +378,12 @@ class _DesktopNavigation extends StatelessWidget {
             label: 'Configuración',
             selected: selectedIndex == 2,
             onTap: () => onSelected(2),
+          ),
+          _NavItem(
+            icon: Icons.construction_rounded,
+            label: 'STUDIO',
+            selected: selectedIndex == 3,
+            onTap: () => onSelected(3),
           ),
           const Spacer(),
           const Padding(
