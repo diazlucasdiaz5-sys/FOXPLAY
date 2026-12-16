@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'catalog_repository.dart';
 import 'favorites_repository.dart';
 import 'game.dart';
+import 'settings_repository.dart';
+import 'settings_screen.dart';
 
 const _categories = ['Todos', 'Acción', 'Aventura', 'Carreras', 'Casual', 'Estrategia', 'Puzzle'];
 
@@ -10,11 +12,13 @@ class CatalogScreen extends StatefulWidget {
   const CatalogScreen({
     this.favoritesRepository = const SharedPreferencesFavoritesRepository(),
     this.catalogRepository = const AssetCatalogRepository(),
+    this.settingsRepository = const SharedPreferencesSettingsRepository(),
     super.key,
   });
 
   final FavoritesRepository favoritesRepository;
   final CatalogRepository catalogRepository;
+  final SettingsRepository settingsRepository;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -29,12 +33,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
   List<Game> _games = const [];
   bool _catalogLoaded = false;
   String? _catalogError;
+  FoxplayPreferences _preferences = const FoxplayPreferences();
+  bool _settingsLoaded = false;
 
   @override
   void initState() {
     super.initState();
     _loadFavorites();
     _loadCatalog();
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final preferences = await widget.settingsRepository.load();
+    if (!mounted) return;
+    setState(() {
+      _preferences = preferences;
+      _settingsLoaded = true;
+    });
   }
 
   Future<void> _loadCatalog() async {
@@ -81,8 +97,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
           game.developer.toLowerCase().contains(query) ||
           game.genre.toLowerCase().contains(query);
       final matchesCategory = _category == 'Todos' || game.genre == _category;
+      final matchesPlatform = _preferences.platform == 'Todos' ||
+          (_preferences.platform == 'Android' && game.platform.contains('Android')) ||
+          (_preferences.platform == 'PC' && game.platform.contains('PC'));
       final matchesDestination = _destination == 0 || _favorites.contains(game.id);
-      return matchesQuery && matchesCategory && matchesDestination;
+      return matchesQuery &&
+          matchesCategory &&
+          matchesPlatform &&
+          matchesDestination;
     }).toList();
   }
 
@@ -123,7 +145,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_favoritesLoaded || !_catalogLoaded) {
+    if (!_favoritesLoaded || !_catalogLoaded || !_settingsLoaded) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
@@ -143,24 +165,32 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 Expanded(
                   child: Column(
                     children: [
-                      _TopBar(
-                        isWide: isWide,
-                        controller: _searchController,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      Expanded(
-                        child: _CatalogBody(
+                      if (_destination != 2)
+                        _TopBar(
                           isWide: isWide,
-                          isFavorites: _destination == 1,
-                          category: _category,
-                          games: _visibleGames,
-                          favorites: _favorites,
-                          catalogError: _catalogError,
-                          onCategorySelected: (category) =>
-                              setState(() => _category = category),
-                          onFavorite: _toggleFavorite,
-                          onOpenGame: _showDetails,
+                          controller: _searchController,
+                          onChanged: (_) => setState(() {}),
                         ),
+                      Expanded(
+                        child: _destination == 2
+                            ? SettingsScreen(
+                                repository: widget.settingsRepository,
+                                onPreferencesChanged: (preferences) {
+                                  setState(() => _preferences = preferences);
+                                },
+                              )
+                            : _CatalogBody(
+                                isWide: isWide,
+                                isFavorites: _destination == 1,
+                                category: _category,
+                                games: _visibleGames,
+                                favorites: _favorites,
+                                catalogError: _catalogError,
+                                onCategorySelected: (category) =>
+                                    setState(() => _category = category),
+                                onFavorite: _toggleFavorite,
+                                onOpenGame: _showDetails,
+                              ),
                       ),
                     ],
                   ),
@@ -184,6 +214,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       icon: Icon(Icons.favorite_border_rounded),
                       selectedIcon: Icon(Icons.favorite_rounded),
                       label: 'Favoritos',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.settings_outlined),
+                      selectedIcon: Icon(Icons.settings_rounded),
+                      label: 'Configuración',
                     ),
                   ],
                 ),
@@ -326,6 +361,12 @@ class _DesktopNavigation extends StatelessWidget {
             label: 'Favoritos',
             selected: selectedIndex == 1,
             onTap: () => onSelected(1),
+          ),
+          _NavItem(
+            icon: Icons.settings_rounded,
+            label: 'Configuración',
+            selected: selectedIndex == 2,
+            onTap: () => onSelected(2),
           ),
           const Spacer(),
           const Padding(
