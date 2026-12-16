@@ -4,6 +4,8 @@ import 'package:foxplay/catalog_repository.dart';
 import 'package:foxplay/catalog_screen.dart';
 import 'package:foxplay/favorites_repository.dart';
 import 'package:foxplay/game.dart';
+import 'package:foxplay/settings_repository.dart';
+import 'package:foxplay/settings_screen.dart';
 
 class _MemoryCatalogRepository implements CatalogRepository {
   const _MemoryCatalogRepository([this.games = const []]);
@@ -35,12 +37,31 @@ class _MemoryFavoritesRepository implements FavoritesRepository {
   }
 }
 
+class _MemorySettingsRepository implements SettingsRepository {
+  FoxplayPreferences preferences;
+
+  _MemorySettingsRepository([this.preferences = const FoxplayPreferences()]);
+
+  @override
+  Future<FoxplayPreferences> load() async =>
+      FoxplayPreferences(
+        profileName: preferences.profileName,
+        platform: preferences.platform,
+      );
+
+  @override
+  Future<void> save(FoxplayPreferences preferences) async {
+    this.preferences = preferences;
+  }
+}
+
 void main() {
   testWidgets('search filters the catalog by game title', (tester) async {
     await tester.pumpWidget(
       MaterialApp(home: CatalogScreen(
         favoritesRepository: _MemoryFavoritesRepository(),
         catalogRepository: _MemoryCatalogRepository(demoGames),
+        settingsRepository: _MemorySettingsRepository(),
       )),
     );
 
@@ -58,6 +79,7 @@ void main() {
       MaterialApp(home: CatalogScreen(
         favoritesRepository: repository,
         catalogRepository: _MemoryCatalogRepository(demoGames),
+        settingsRepository: _MemorySettingsRepository(),
       )),
     );
 
@@ -79,6 +101,7 @@ void main() {
       MaterialApp(home: CatalogScreen(
         favoritesRepository: _MemoryFavoritesRepository({'astro-garden'}),
         catalogRepository: _MemoryCatalogRepository(demoGames),
+        settingsRepository: _MemorySettingsRepository(),
       )),
     );
     await tester.pumpAndSettle();
@@ -96,10 +119,46 @@ void main() {
       MaterialApp(home: CatalogScreen(
         favoritesRepository: _MemoryFavoritesRepository(),
         catalogRepository: const _FailingCatalogRepository(),
+        settingsRepository: _MemorySettingsRepository(),
       )),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('No se pudo cargar el catálogo.'), findsOneWidget);
+  });
+
+  testWidgets('saves a local profile name', (tester) async {
+    final repository = _MemorySettingsRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(
+          repository: repository,
+          onPreferencesChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Zorro');
+    await tester.tap(find.byKey(const Key('save-profile')));
+    await tester.pumpAndSettle();
+
+    expect(repository.preferences.profileName, 'Zorro');
+  });
+
+  testWidgets('platform preference filters the catalog', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: CatalogScreen(
+        favoritesRepository: _MemoryFavoritesRepository(),
+        catalogRepository: _MemoryCatalogRepository(demoGames),
+        settingsRepository: _MemorySettingsRepository(
+          const FoxplayPreferences(platform: 'PC'),
+        ),
+      )),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Táctica Boreal'), findsOneWidget);
+    expect(find.text('Ruinas de Ember'), findsNothing);
   });
 }
