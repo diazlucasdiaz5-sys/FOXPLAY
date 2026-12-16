@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'catalog_repository.dart';
 import 'favorites_repository.dart';
 import 'game.dart';
 
@@ -8,10 +9,12 @@ const _categories = ['Todos', 'Acción', 'Aventura', 'Carreras', 'Casual', 'Estr
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({
     this.favoritesRepository = const SharedPreferencesFavoritesRepository(),
+    this.catalogRepository = const AssetCatalogRepository(),
     super.key,
   });
 
   final FavoritesRepository favoritesRepository;
+  final CatalogRepository catalogRepository;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -23,11 +26,34 @@ class _CatalogScreenState extends State<CatalogScreen> {
   String _category = 'Todos';
   int _destination = 0;
   bool _favoritesLoaded = false;
+  List<Game> _games = const [];
+  bool _catalogLoaded = false;
+  String? _catalogError;
 
   @override
   void initState() {
     super.initState();
     _loadFavorites();
+    _loadCatalog();
+  }
+
+  Future<void> _loadCatalog() async {
+    try {
+      final games = await widget.catalogRepository.load();
+      if (!mounted) return;
+      setState(() {
+        _games = games;
+        _catalogLoaded = true;
+        _catalogError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _games = const [];
+        _catalogLoaded = true;
+        _catalogError = 'No se pudo cargar el catálogo.';
+      });
+    }
   }
 
   Future<void> _loadFavorites() async {
@@ -49,7 +75,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   List<Game> get _visibleGames {
     final query = _searchController.text.trim().toLowerCase();
-    return demoGames.where((game) {
+    return _games.where((game) {
       final matchesQuery = query.isEmpty ||
           game.title.toLowerCase().contains(query) ||
           game.developer.toLowerCase().contains(query) ||
@@ -97,7 +123,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_favoritesLoaded) {
+    if (!_favoritesLoaded || !_catalogLoaded) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
@@ -129,6 +155,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           category: _category,
                           games: _visibleGames,
                           favorites: _favorites,
+                          catalogError: _catalogError,
                           onCategorySelected: (category) =>
                               setState(() => _category = category),
                           onFavorite: _toggleFavorite,
@@ -351,6 +378,7 @@ class _CatalogBody extends StatelessWidget {
     required this.category,
     required this.games,
     required this.favorites,
+    required this.catalogError,
     required this.onCategorySelected,
     required this.onFavorite,
     required this.onOpenGame,
@@ -361,6 +389,7 @@ class _CatalogBody extends StatelessWidget {
   final String category;
   final List<Game> games;
   final Set<String> favorites;
+  final String? catalogError;
   final ValueChanged<String> onCategorySelected;
   final ValueChanged<Game> onFavorite;
   final ValueChanged<Game> onOpenGame;
@@ -406,7 +435,9 @@ class _CatalogBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
               ],
-              if (games.isEmpty)
+              if (catalogError != null)
+                _CatalogError(message: catalogError!)
+              else if (games.isEmpty)
                 _EmptyState(isFavorites: isFavorites)
               else
                 LayoutBuilder(
@@ -743,6 +774,44 @@ class _StatusBadge extends StatelessWidget {
           fontWeight: FontWeight.w800,
           letterSpacing: 0.4,
         ),
+      ),
+    );
+  }
+}
+
+class _CatalogError extends StatelessWidget {
+  const _CatalogError({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 54, horizontal: 20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF151517),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.cloud_off_rounded, size: 42, color: Colors.white38),
+          const SizedBox(height: 14),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Reinicia la aplicación o vuelve a intentarlo más tarde.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.white54,
+                ),
+          ),
+        ],
       ),
     );
   }

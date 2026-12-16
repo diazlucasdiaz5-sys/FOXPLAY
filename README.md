@@ -9,6 +9,7 @@ interface and an orange fox-inspired identity.
 - Switch between the catalog and a favorites view persisted on Android and Windows.
 - Open game details, including platform, version, size, and review status.
 - Responsive layout for phone, tablet, and desktop-sized screens.
+- Load catalog metadata from a local JSON asset through a replaceable repository interface.
 
 Sample titles are clearly marked as demos. They are not verified publications and
 cannot be downloaded. FOXPLAY must not present a title as safe until a real review,

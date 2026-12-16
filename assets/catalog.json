@@ -1,0 +1,68 @@
+[
+  {
+    "id": "neon-drift",
+    "title": "Neon Drift",
+    "developer": "Foxplay Demo Studio",
+    "genre": "Carreras",
+    "description": "Recorre una ciudad nocturna de neón en este concepto de carreras creado para mostrar el catálogo de FOXPLAY.",
+    "platform": "Android · PC",
+    "version": "0.1.0 demo",
+    "size": "—",
+    "status": "in_review"
+  },
+  {
+    "id": "ember-ruins",
+    "title": "Ruinas de Ember",
+    "developer": "Foxplay Demo Studio",
+    "genre": "Aventura",
+    "description": "Explora unas ruinas antiguas en esta ficha de muestra. El título no incluye archivos instalables.",
+    "platform": "Android",
+    "version": "0.1.0 demo",
+    "size": "—",
+    "status": "in_review"
+  },
+  {
+    "id": "astro-garden",
+    "title": "Astro Garden",
+    "developer": "Foxplay Demo Studio",
+    "genre": "Casual",
+    "description": "Una experiencia tranquila de jardinería espacial, presentada como contenido demostrativo.",
+    "platform": "Android · PC",
+    "version": "0.1.0 demo",
+    "size": "—",
+    "status": "in_review"
+  },
+  {
+    "id": "boreal-tactics",
+    "title": "Táctica Boreal",
+    "developer": "Foxplay Demo Studio",
+    "genre": "Estrategia",
+    "description": "Planifica cada movimiento en una ficha conceptual de estrategia. No es una publicación descargable.",
+    "platform": "PC",
+    "version": "0.1.0 demo",
+    "size": "—",
+    "status": "in_review"
+  },
+  {
+    "id": "pixel-forge",
+    "title": "Pixel Forge",
+    "developer": "Foxplay Demo Studio",
+    "genre": "Acción",
+    "description": "Una aventura de acción retro de demostración para explorar el diseño de las fichas de juego.",
+    "platform": "Android · PC",
+    "version": "0.1.0 demo",
+    "size": "—",
+    "status": "in_review"
+  },
+  {
+    "id": "quiet-orbit",
+    "title": "Quiet Orbit",
+    "developer": "Foxplay Demo Studio",
+    "genre": "Puzzle",
+    "description": "Resuelve desafíos orbitales en esta ficha ilustrativa. El juego y sus archivos aún no están publicados.",
+    "platform": "Android",
+    "version": "0.1.0 demo",
+    "size": "—",
+    "status": "in_review"
+  }
+]
