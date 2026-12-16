@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foxplay/account_screen.dart';
+import 'package:foxplay/auth_repository.dart';
 import 'package:foxplay/catalog_repository.dart';
 import 'package:foxplay/catalog_screen.dart';
 import 'package:foxplay/favorites_repository.dart';
@@ -228,6 +230,23 @@ void main() {
     expect(repository.draft.title, 'Neon Quest');
     expect(
       find.text('Borrador guardado en este dispositivo.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('account screen explains missing Firebase configuration',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountScreen(
+          repository: UnconfiguredAuthRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Firebase no está configurado'),
       findsOneWidget,
     );
   });
