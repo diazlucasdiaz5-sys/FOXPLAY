@@ -12,6 +12,7 @@ interface and an orange fox-inspired identity.
 - Load catalog metadata from a local JSON asset through a replaceable repository interface.
 - Persist a local profile name and platform preference for the catalog.
 - Provide local FOXPLAY STUDIO draft creation, validation, persistence and removal.
+- Prepare real Firebase Authentication integration through a replaceable account repository.
 
 Sample titles are clearly marked as demos. They are not verified publications and
 cannot be downloaded. FOXPLAY must not present a title as safe until a real review,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'account_screen.dart';
+import 'auth_repository.dart';
 import 'catalog_repository.dart';
 import 'favorites_repository.dart';
 import 'game.dart';
@@ -16,6 +18,7 @@ class CatalogScreen extends StatefulWidget {
     this.catalogRepository = const AssetCatalogRepository(),
     this.settingsRepository = const SharedPreferencesSettingsRepository(),
     this.studioRepository = const SharedPreferencesStudioRepository(),
+    this.authRepository = const UnconfiguredAuthRepository(),
     super.key,
   });
 
@@ -23,6 +26,7 @@ class CatalogScreen extends StatefulWidget {
   final CatalogRepository catalogRepository;
   final SettingsRepository settingsRepository;
   final StudioRepository studioRepository;
+  final AuthRepository authRepository;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -169,7 +173,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 Expanded(
                   child: Column(
                     children: [
-                      if (_destination != 2 && _destination != 3)
+                      if (_destination != 2 && _destination != 3 && _destination != 4)
                         _TopBar(
                           isWide: isWide,
                           controller: _searchController,
@@ -184,6 +188,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               },
                             ),
                           3 => StudioScreen(repository: widget.studioRepository),
+                          4 => AccountScreen(repository: widget.authRepository),
                           _ => _CatalogBody(
                                 isWide: isWide,
                                 isFavorites: _destination == 1,
@@ -230,6 +235,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       icon: Icon(Icons.construction_outlined),
                       selectedIcon: Icon(Icons.construction_rounded),
                       label: 'STUDIO',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: 'Cuenta',
                     ),
                   ],
                 ),
@@ -384,6 +394,12 @@ class _DesktopNavigation extends StatelessWidget {
             label: 'STUDIO',
             selected: selectedIndex == 3,
             onTap: () => onSelected(3),
+          ),
+          _NavItem(
+            icon: Icons.person_rounded,
+            label: 'Cuenta',
+            selected: selectedIndex == 4,
+            onTap: () => onSelected(4),
           ),
           const Spacer(),
           const Padding(

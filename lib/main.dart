@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'catalog_screen.dart';
+import 'auth_repository.dart';
 
-void main() {
-  runApp(const FoxplayApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var firebaseReady = true;
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    firebaseReady = false;
+  }
+  runApp(FoxplayApp(firebaseReady: firebaseReady));
 }
 
 class FoxplayApp extends StatelessWidget {
-  const FoxplayApp({super.key});
+  const FoxplayApp({required this.firebaseReady, super.key});
+
+  final bool firebaseReady;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +67,11 @@ class FoxplayApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const CatalogScreen(),
+      home: CatalogScreen(
+        authRepository: FirebaseAuthRepository(
+          isConfigured: firebaseReady,
+        ),
+      ),
     );
   }
 }
