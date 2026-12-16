@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'favorites_repository.dart';
 import 'game.dart';
 
 const _categories = ['Todos', 'Acción', 'Aventura', 'Carreras', 'Casual', 'Estrategia', 'Puzzle'];
 
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+  const CatalogScreen({
+    this.favoritesRepository = const SharedPreferencesFavoritesRepository(),
+    super.key,
+  });
+
+  final FavoritesRepository favoritesRepository;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -16,6 +22,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
   final Set<String> _favorites = {};
   String _category = 'Todos';
   int _destination = 0;
+  bool _favoritesLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavorites();
+  }
+
+  Future<void> _loadFavorites() async {
+    final favorites = await widget.favoritesRepository.load();
+    if (!mounted) return;
+    setState(() {
+      _favorites
+        ..clear()
+        ..addAll(favorites);
+      _favoritesLoaded = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -40,6 +64,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
     setState(() {
       if (!_favorites.add(game.id)) _favorites.remove(game.id);
     });
+    _saveFavorites();
+  }
+
+  Future<void> _saveFavorites() async {
+    await widget.favoritesRepository.save(Set<String>.from(_favorites));
   }
 
   void _showDetails(Game game) {
@@ -68,6 +97,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_favoritesLoaded) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 900;

@@ -6,7 +6,7 @@ interface and an orange fox-inspired identity.
 ## Current MVP
 
 - Browse a local sample catalog and filter by name, developer, or genre.
-- Switch between the catalog and a persistent-in-session favorites view.
+- Switch between the catalog and a favorites view persisted on Android and Windows.
 - Open game details, including platform, version, size, and review status.
 - Responsive layout for phone, tablet, and desktop-sized screens.
 
