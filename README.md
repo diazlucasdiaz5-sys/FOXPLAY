@@ -13,6 +13,7 @@ interface and an orange fox-inspired identity.
 - Persist a local profile name and platform preference for the catalog.
 - Provide local FOXPLAY STUDIO draft creation, validation, persistence and removal.
 - Prepare real Firebase Authentication integration through a replaceable account repository.
+- Add Firestore and Storage security rules for user data, favorites, drafts, games and APK submissions.
 
 Sample titles are clearly marked as demos. They are not verified publications and
 cannot be downloaded. FOXPLAY must not present a title as safe until a real review,
