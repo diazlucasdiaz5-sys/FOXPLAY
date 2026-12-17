@@ -9,6 +9,8 @@ import 'settings_repository.dart';
 import 'settings_screen.dart';
 import 'studio_repository.dart';
 import 'studio_screen.dart';
+import 'submission_screen.dart';
+import 'submission_service.dart';
 
 const _categories = ['Todos', 'Acción', 'Aventura', 'Carreras', 'Casual', 'Estrategia', 'Puzzle'];
 
@@ -173,7 +175,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 Expanded(
                   child: Column(
                     children: [
-                      if (_destination != 2 && _destination != 3 && _destination != 4)
+                      if (_destination != 2 &&
+                          _destination != 3 &&
+                          _destination != 4 &&
+                          _destination != 5)
                         _TopBar(
                           isWide: isWide,
                           controller: _searchController,
@@ -189,6 +194,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             ),
                           3 => StudioScreen(repository: widget.studioRepository),
                           4 => AccountScreen(repository: widget.authRepository),
+                          5 => SubmissionScreen(service: SubmissionService()),
                           _ => _CatalogBody(
                                 isWide: isWide,
                                 isFavorites: _destination == 1,
@@ -240,6 +246,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       icon: Icon(Icons.person_outline_rounded),
                       selectedIcon: Icon(Icons.person_rounded),
                       label: 'Cuenta',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.upload_file_outlined),
+                      selectedIcon: Icon(Icons.upload_file_rounded),
+                      label: 'Enviar',
                     ),
                   ],
                 ),
@@ -400,6 +411,12 @@ class _DesktopNavigation extends StatelessWidget {
             label: 'Cuenta',
             selected: selectedIndex == 4,
             onTap: () => onSelected(4),
+          ),
+          _NavItem(
+            icon: Icons.upload_file_rounded,
+            label: 'Enviar APK',
+            selected: selectedIndex == 5,
+            onTap: () => onSelected(5),
           ),
           const Spacer(),
           const Padding(
