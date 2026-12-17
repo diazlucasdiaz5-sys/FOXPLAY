@@ -834,13 +834,16 @@ class GameCard extends StatelessWidget {
                         const Spacer(),
                         const Icon(Icons.devices_rounded, size: 15, color: Colors.white38),
                         const SizedBox(width: 5),
-                        Text(
-                          game.platform,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Colors.white54,
-                              ),
+                        Flexible(
+                          child: Text(
+                            game.platform,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Colors.white54,
+                                ),
+                          ),
                         ),
                       ],
                     ),

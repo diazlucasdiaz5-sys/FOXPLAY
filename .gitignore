@@ -8,3 +8,5 @@ firebase-debug.log
 firestore-debug.log
 android/app/google-services.json
 android/app/google-services.json.*
+.idea/
+*.iml
