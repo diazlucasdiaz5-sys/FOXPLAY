@@ -14,6 +14,8 @@ interface and an orange fox-inspired identity.
 - Provide local FOXPLAY STUDIO draft creation, validation, persistence and removal.
 - Prepare real Firebase Authentication integration through a replaceable account repository.
 - Add Firestore and Storage security rules for user data, favorites, drafts, games and APK submissions.
+- Add private APK submissions with required pending-review, malware, integrity and admin-review states.
+- Add a private APK upload flow with `.apk` validation, size limits and submission status tracking.
 
 Sample titles are clearly marked as demos. They are not verified publications and
 cannot be downloaded. FOXPLAY must not present a title as safe until a real review,

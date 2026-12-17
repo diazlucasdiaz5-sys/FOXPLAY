@@ -12,7 +12,7 @@ service firebase.storage {
           || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin');
       allow write: if signedIn()
         && request.auth.uid == uid
-        && fileName.matches('.*\\\\.apk$')
+        && fileName.matches('.*\\.apk$')
         && request.resource.size < 2 * 1024 * 1024 * 1024
         && request.resource.contentType == 'application/vnd.android.package-archive';
       allow delete: if signedIn() && request.auth.uid == uid;
