@@ -21,3 +21,21 @@ process. The client must never grant itself the `admin` role.
 APK files are private submissions until an authorized process publishes a reviewed
 artifact. Firebase rules enforce ownership and size/type limits, but must be paired
 with malware scanning and cryptographic integrity checks before distribution.
+
+## Administrator access
+
+Grant administrator access from a trusted server or Firebase Admin SDK only. Set
+either a custom claim named `admin` to `true`, or set the user's Firestore profile
+role to `admin`. Never expose a client action that lets a user change their role.
+
+Deploy moderation functions with:
+
+```sh
+cd functions
+npm install
+firebase deploy --only functions
+```
+
+The review function rejects approval unless both `integrityStatus` and
+`malwareStatus` are set to `approved`. The action is written to an immutable
+server-audited `adminAudit` collection.

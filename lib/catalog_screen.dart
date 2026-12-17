@@ -11,6 +11,8 @@ import 'studio_repository.dart';
 import 'studio_screen.dart';
 import 'submission_screen.dart';
 import 'submission_service.dart';
+import 'admin_moderation_screen.dart';
+import 'admin_moderation_service.dart';
 
 const _categories = ['Todos', 'Acción', 'Aventura', 'Carreras', 'Casual', 'Estrategia', 'Puzzle'];
 
@@ -178,7 +180,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       if (_destination != 2 &&
                           _destination != 3 &&
                           _destination != 4 &&
-                          _destination != 5)
+                          _destination != 5 &&
+                          _destination != 6)
                         _TopBar(
                           isWide: isWide,
                           controller: _searchController,
@@ -195,6 +198,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           3 => StudioScreen(repository: widget.studioRepository),
                           4 => AccountScreen(repository: widget.authRepository),
                           5 => SubmissionScreen(service: SubmissionService()),
+                          6 => AdminModerationScreen(
+                              service: AdminModerationService(),
+                            ),
                           _ => _CatalogBody(
                                 isWide: isWide,
                                 isFavorites: _destination == 1,
@@ -251,6 +257,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       icon: Icon(Icons.upload_file_outlined),
                       selectedIcon: Icon(Icons.upload_file_rounded),
                       label: 'Enviar',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.admin_panel_settings_outlined),
+                      selectedIcon: Icon(Icons.admin_panel_settings_rounded),
+                      label: 'Administrar',
                     ),
                   ],
                 ),
@@ -417,6 +428,12 @@ class _DesktopNavigation extends StatelessWidget {
             label: 'Enviar APK',
             selected: selectedIndex == 5,
             onTap: () => onSelected(5),
+          ),
+          _NavItem(
+            icon: Icons.admin_panel_settings_rounded,
+            label: 'Administración',
+            selected: selectedIndex == 6,
+            onTap: () => onSelected(6),
           ),
           const Spacer(),
           const Padding(
