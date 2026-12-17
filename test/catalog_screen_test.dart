@@ -62,7 +62,7 @@ class _MemorySettingsRepository implements SettingsRepository {
 class _MemoryStudioRepository implements StudioRepository {
   GameDraft draft;
 
-  _MemoryStudioRepository([this.draft = const GameDraft()]);
+  _MemoryStudioRepository() : draft = const GameDraft();
 
   @override
   Future<GameDraft> load() async => draft;
@@ -88,6 +88,7 @@ void main() {
         studioRepository: _MemoryStudioRepository(),
       )),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Neon Drift'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('catalog-search')), 'astro');
@@ -107,6 +108,7 @@ void main() {
         studioRepository: _MemoryStudioRepository(),
       )),
     );
+    await tester.pumpAndSettle();
 
     final favoriteButton = find.byKey(const Key('favorite-neon-drift'));
     await tester.ensureVisible(favoriteButton);
@@ -158,9 +160,11 @@ void main() {
     final repository = _MemorySettingsRepository();
     await tester.pumpWidget(
       MaterialApp(
-        home: SettingsScreen(
-          repository: repository,
-          onPreferencesChanged: (_) {},
+        home: Scaffold(
+          body: SettingsScreen(
+            repository: repository,
+            onPreferencesChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -193,12 +197,18 @@ void main() {
   testWidgets('studio validates incomplete drafts', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: StudioScreen(repository: _MemoryStudioRepository()),
+        home: Scaffold(
+          body: StudioScreen(repository: _MemoryStudioRepository()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('validate-studio-draft')));
+    final validateButton =
+        find.byKey(const Key('validate-studio-draft'));
+    await tester.ensureVisible(validateButton);
+    await tester.pumpAndSettle();
+    await tester.tap(validateButton);
     await tester.pumpAndSettle();
 
     expect(
@@ -210,21 +220,40 @@ void main() {
   testWidgets('studio saves and restores a valid draft', (tester) async {
     final repository = _MemoryStudioRepository();
     await tester.pumpWidget(
-      MaterialApp(home: StudioScreen(repository: repository)),
+      MaterialApp(
+        home: Scaffold(
+          body: StudioScreen(repository: repository),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('studio-title')), 'Neon Quest');
+    var field = find.byKey(const Key('studio-title'));
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'Neon Quest');
+    field = find.byKey(const Key('studio-developer'));
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(const Key('studio-developer')),
+      field,
       'Luna Studio',
     );
-    await tester.enterText(find.byKey(const Key('studio-genre')), 'Aventura');
+    field = find.byKey(const Key('studio-genre'));
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'Aventura');
+    field = find.byKey(const Key('studio-description'));
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(const Key('studio-description')),
+      field,
       'Una aventura completa para explorar mundos de neón.',
     );
-    await tester.tap(find.byKey(const Key('save-studio-draft')));
+    final saveButton = find.byKey(const Key('save-studio-draft'));
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
     expect(repository.draft.title, 'Neon Quest');
